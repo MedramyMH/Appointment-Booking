@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "calendar": "التقويم",
+    "appointments": "المواعيد",
+    "customers": "العملاء",
+    "services": "الخدمات",
+    "employees": "الموظفون",
+    "locations": "الفروع",
+    "analytics": "التحليلات",
+    "notifications": "الإشعارات",
+    "settings": "الإعدادات",
+    "billing": "الفوترة"
+  },
+  "settings": {
+    "language": "اللغة",
+    "languageHelp": "اختر اللغة الافتراضية لصفحة الحجز والإشعارات وواجهة لوحة التحكم.",
+    "primaryColor": "اللون الأساسي",
+    "businessProfile": "الملف التعريفي للنشاط",
+    "bookingRules": "قواعد الحجز",
+    "saveChanges": "حفظ التغييرات",
+    "changesSaved": "تم حفظ التغييرات بنجاح."
+  },
+  "booking": {
+    "selectService": "اختر الخدمة",
+    "selectProfessional": "اختر الموظف",
+    "selectDate": "اختر التاريخ",
+    "selectTime": "اختر الوقت المتاح",
+    "yourInformation": "معلوماتك",
+    "confirm": "تأكيد الموعد",
+    "confirmedTitle": "تم تأكيد موعدك",
+    "addToCalendar": "إضافة إلى التقويم",
+    "cancelAppointment": "إلغاء الموعد",
+    "rescheduleAppointment": "إعادة جدولة الموعد",
+    "bookingReference": "رقم الحجز"
+  },
+  "status": {
+    "PENDING": "قيد الانتظار",
+    "CONFIRMED": "مؤكد",
+    "CANCELLED": "ملغى",
+    "RESCHEDULED": "تمت إعادة الجدولة",
+    "COMPLETED": "مكتمل",
+    "NO_SHOW": "لم يحضر"
+  },
+  "errors": {
+    "SLOT_UNAVAILABLE": "عذرًا، تم حجز هذا الموعد للتو من قبل عميل آخر. يرجى اختيار وقت آخر.",
+    "VALIDATION_ERROR": "البيانات المدخلة غير صحيحة.",
+    "UNAUTHENTICATED": "الرجاء تسجيل الدخول للمتابعة.",
+    "FORBIDDEN": "ليس لديك صلاحية للقيام بهذا الإجراء.",
+    "NOT_FOUND": "العنصر المطلوب غير موجود.",
+    "INTERNAL_ERROR": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+  },
+  "notifications": {
+    "APPOINTMENT_CREATED": "تم استلام طلب حجز موعدك.",
+    "APPOINTMENT_CONFIRMED": "تم تأكيد موعدك.",
+    "APPOINTMENT_CANCELLED": "تم إلغاء موعدك.",
+    "APPOINTMENT_RESCHEDULED": "تمت إعادة جدولة موعدك.",
+    "APPOINTMENT_REMINDER": "تذكير بموعدك القادم.",
+    "APPOINTMENT_COMPLETED": "شكرًا لزيارتك.",
+    "APPOINTMENT_NO_SHOW": "لقد فاتك موعدك."
+  }
+}

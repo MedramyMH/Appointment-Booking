@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "calendar": "Calendrier",
+    "appointments": "Rendez-vous",
+    "customers": "Clients",
+    "services": "Services",
+    "employees": "Employés",
+    "locations": "Établissements",
+    "analytics": "Statistiques",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "billing": "Facturation"
+  },
+  "settings": {
+    "language": "Langue",
+    "languageHelp": "Choisissez la langue par défaut pour la page de réservation, les notifications et le tableau de bord.",
+    "primaryColor": "Couleur principale",
+    "businessProfile": "Profil de l'établissement",
+    "bookingRules": "Règles de réservation",
+    "saveChanges": "Enregistrer",
+    "changesSaved": "Modifications enregistrées."
+  },
+  "booking": {
+    "selectService": "Choisir un service",
+    "selectProfessional": "Choisir un professionnel",
+    "selectDate": "Choisir une date",
+    "selectTime": "Choisir un horaire disponible",
+    "yourInformation": "Vos informations",
+    "confirm": "Confirmer le rendez-vous",
+    "confirmedTitle": "Votre rendez-vous est confirmé",
+    "addToCalendar": "Ajouter au calendrier",
+    "cancelAppointment": "Annuler le rendez-vous",
+    "rescheduleAppointment": "Reprogrammer le rendez-vous",
+    "bookingReference": "Référence de réservation"
+  },
+  "status": {
+    "PENDING": "En attente",
+    "CONFIRMED": "Confirmé",
+    "CANCELLED": "Annulé",
+    "RESCHEDULED": "Reprogrammé",
+    "COMPLETED": "Terminé",
+    "NO_SHOW": "Absence"
+  },
+  "errors": {
+    "SLOT_UNAVAILABLE": "Ce créneau vient d'être réservé par un autre client. Merci d'en choisir un autre.",
+    "VALIDATION_ERROR": "Les données saisies sont invalides.",
+    "UNAUTHENTICATED": "Veuillez vous connecter pour continuer.",
+    "FORBIDDEN": "Vous n'avez pas la permission d'effectuer cette action.",
+    "NOT_FOUND": "Élément introuvable.",
+    "INTERNAL_ERROR": "Une erreur est survenue. Merci de réessayer."
+  },
+  "notifications": {
+    "APPOINTMENT_CREATED": "Votre demande de rendez-vous a été reçue.",
+    "APPOINTMENT_CONFIRMED": "Votre rendez-vous est confirmé.",
+    "APPOINTMENT_CANCELLED": "Votre rendez-vous a été annulé.",
+    "APPOINTMENT_RESCHEDULED": "Votre rendez-vous a été reprogrammé.",
+    "APPOINTMENT_REMINDER": "Rappel de votre prochain rendez-vous.",
+    "APPOINTMENT_COMPLETED": "Merci pour votre visite.",
+    "APPOINTMENT_NO_SHOW": "Vous avez manqué votre rendez-vous."
+  }
+}

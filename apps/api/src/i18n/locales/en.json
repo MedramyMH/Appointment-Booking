@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "calendar": "Calendar",
+    "appointments": "Appointments",
+    "customers": "Customers",
+    "services": "Services",
+    "employees": "Employees",
+    "locations": "Locations",
+    "analytics": "Analytics",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "billing": "Billing"
+  },
+  "settings": {
+    "language": "Language",
+    "languageHelp": "Choose the default language for the booking page, notifications, and dashboard.",
+    "primaryColor": "Primary color",
+    "businessProfile": "Business profile",
+    "bookingRules": "Booking rules",
+    "saveChanges": "Save changes",
+    "changesSaved": "Changes saved."
+  },
+  "booking": {
+    "selectService": "Select a service",
+    "selectProfessional": "Select a professional",
+    "selectDate": "Select a date",
+    "selectTime": "Select an available time",
+    "yourInformation": "Your information",
+    "confirm": "Confirm appointment",
+    "confirmedTitle": "Your appointment is confirmed",
+    "addToCalendar": "Add to calendar",
+    "cancelAppointment": "Cancel appointment",
+    "rescheduleAppointment": "Reschedule appointment",
+    "bookingReference": "Booking reference"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "CONFIRMED": "Confirmed",
+    "CANCELLED": "Cancelled",
+    "RESCHEDULED": "Rescheduled",
+    "COMPLETED": "Completed",
+    "NO_SHOW": "No-show"
+  },
+  "errors": {
+    "SLOT_UNAVAILABLE": "This time slot was just booked by another customer. Please choose another time.",
+    "VALIDATION_ERROR": "The submitted data is invalid.",
+    "UNAUTHENTICATED": "Please sign in to continue.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "Not found.",
+    "INTERNAL_ERROR": "Something went wrong. Please try again."
+  },
+  "notifications": {
+    "APPOINTMENT_CREATED": "Your appointment request has been received.",
+    "APPOINTMENT_CONFIRMED": "Your appointment is confirmed.",
+    "APPOINTMENT_CANCELLED": "Your appointment has been cancelled.",
+    "APPOINTMENT_RESCHEDULED": "Your appointment has been rescheduled.",
+    "APPOINTMENT_REMINDER": "Reminder about your upcoming appointment.",
+    "APPOINTMENT_COMPLETED": "Thank you for your visit.",
+    "APPOINTMENT_NO_SHOW": "You missed your appointment."
+  }
+}

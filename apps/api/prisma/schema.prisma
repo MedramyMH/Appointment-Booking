@@ -1,0 +1,545 @@
+// ============================================================
+// Appointment Booking SaaS — core data model
+// Postgres. See docs/ARCHITECTURE.md §3 for the design rationale.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------
+// Identity
+// ---------------------------------------------------------
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  phone         String?
+  passwordHash  String
+  firstName     String
+  lastName      String
+  locale        String   @default("ar") // dashboard UI language preference for this person
+  isSuperAdmin  Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  memberships   BusinessMember[]
+  auditLogs     AuditLog[]
+
+  @@index([email])
+}
+
+enum MemberRole {
+  OWNER
+  MANAGER
+  EMPLOYEE
+}
+
+model BusinessMember {
+  id          String     @id @default(uuid())
+  userId      String
+  businessId  String
+  role        MemberRole
+  employeeId  String?    @unique // if this member is also a bookable Employee
+  createdAt   DateTime   @default(now())
+
+  user        User      @relation(fields: [userId], references: [id])
+  business    Business  @relation(fields: [businessId], references: [id])
+  employee    Employee? @relation(fields: [employeeId], references: [id])
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+}
+
+// ---------------------------------------------------------
+// Tenant
+// ---------------------------------------------------------
+
+enum BusinessType {
+  BEAUTY_SALON
+  HAIR_SALON
+  NAIL_SALON
+  SPA
+  BARBER
+  OTHER
+}
+
+enum BusinessStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELLED
+}
+
+model Business {
+  id            String         @id @default(uuid())
+  slug          String         @unique
+  name          String
+  type          BusinessType
+  description   String?
+  logoUrl       String?
+  coverImageUrl String?
+  phone         String?
+  email         String?
+  website       String?
+  socialLinks   Json?          // { instagram, facebook, tiktok }
+  timezone      String         // IANA tz, e.g. "Africa/Tunis"
+  defaultCurrency String       @default("TND")
+  primaryColor  String         @default("#111827")
+  locale        String         @default("ar") // default UI/notification language for this tenant — Arabic is the platform default; businesses can override to "fr" or "en" in settings
+  supportedLocales String[]    @default(["ar", "fr", "en"])
+  status        BusinessStatus @default(TRIAL)
+  publishedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  members             BusinessMember[]
+  locations           Location[]
+  serviceCategories    ServiceCategory[]
+  services             Service[]
+  employees            Employee[]
+  customers            Customer[]
+  appointments         Appointment[]
+  notificationTemplates NotificationTemplate[]
+  subscription         Subscription?
+  bookingRules          BookingRules?
+  auditLogs             AuditLog[]
+
+  @@index([status])
+}
+
+model Location {
+  id          String   @id @default(uuid())
+  businessId  String
+  name        String
+  address     String
+  city        String
+  country     String
+  latitude    Float?
+  longitude   Float?
+  timezone    String?  // overrides Business.timezone if a branch is in another tz
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  business    Business  @relation(fields: [businessId], references: [id])
+  employees   Employee[]
+  appointments Appointment[]
+
+  @@index([businessId])
+}
+
+// ---------------------------------------------------------
+// Booking configuration
+// ---------------------------------------------------------
+
+model BookingRules {
+  id                    String   @id @default(uuid())
+  businessId            String   @unique
+  minAdvanceMinutes      Int      @default(120)   // e.g. 2 hours
+  maxAdvanceDays          Int      @default(60)
+  slotIntervalMinutes     Int      @default(30)
+  cancellationDeadlineMin Int      @default(720)   // 12 hours
+  reschedulingAllowed     Boolean  @default(true)
+  requirePhone            Boolean  @default(true)
+  requireEmail            Boolean  @default(false)
+  updatedAt               DateTime @updatedAt
+
+  business    Business @relation(fields: [businessId], references: [id])
+}
+
+// ---------------------------------------------------------
+// Catalog
+// ---------------------------------------------------------
+
+model ServiceCategory {
+  id          String   @id @default(uuid())
+  businessId  String
+  name        String
+  sortOrder   Int      @default(0)
+
+  business    Business  @relation(fields: [businessId], references: [id])
+  services    Service[]
+
+  @@index([businessId])
+}
+
+model Service {
+  id                  String   @id @default(uuid())
+  businessId          String
+  categoryId          String?
+  name                String
+  description         String?
+  durationMinutes     Int
+  bufferBeforeMinutes  Int      @default(0)
+  bufferAfterMinutes   Int      @default(0)
+  price                Decimal  @db.Decimal(10, 2)
+  currency             String   @default("TND")
+  isActive             Boolean  @default(true)
+  onlineBookingEnabled Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  business    Business          @relation(fields: [businessId], references: [id])
+  category    ServiceCategory?  @relation(fields: [categoryId], references: [id])
+  employees   EmployeeService[]
+  appointments Appointment[]
+
+  @@index([businessId])
+  @@index([businessId, isActive])
+}
+
+model Employee {
+  id          String   @id @default(uuid())
+  businessId  String
+  locationId  String?
+  firstName   String
+  lastName    String
+  photoUrl    String?
+  role        String?
+  bio         String?
+  phone       String?
+  email       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  business    Business  @relation(fields: [businessId], references: [id])
+  location    Location? @relation(fields: [locationId], references: [id])
+  member      BusinessMember?
+
+  services            EmployeeService[]
+  workingSchedules     WorkingSchedule[]
+  scheduleExceptions   ScheduleException[]
+  blockedPeriods       BlockedPeriod[]
+  appointments         Appointment[]
+
+  @@index([businessId])
+  @@index([businessId, isActive])
+}
+
+model EmployeeService {
+  employeeId String
+  serviceId  String
+
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  service    Service  @relation(fields: [serviceId], references: [id])
+
+  @@id([employeeId, serviceId])
+}
+
+// ---------------------------------------------------------
+// Availability
+// ---------------------------------------------------------
+
+// Weekly recurring working hours. Multiple rows per (employee, weekday) allow
+// split shifts (e.g. 09:00-13:00 and 14:00-18:00).
+model WorkingSchedule {
+  id         String   @id @default(uuid())
+  employeeId String
+  weekday    Int      // 0 = Sunday .. 6 = Saturday
+  startTime  String   // "09:00" (local wall-clock, business/location timezone)
+  endTime    String   // "13:00"
+
+  employee   Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId, weekday])
+}
+
+enum ScheduleExceptionType {
+  DAY_OFF
+  VACATION
+  HOLIDAY          // business-wide, employeeId may be null
+  EXTRA_WORKING_DAY
+  TEMPORARY_CLOSURE // business-wide
+}
+
+// Covers: employee days off/vacations, business holidays, exceptional
+// working days, temporary closures — one model, discriminated by type.
+model ScheduleException {
+  id          String                @id @default(uuid())
+  businessId  String
+  employeeId  String?               // null = applies to whole business
+  type        ScheduleExceptionType
+  startDate   DateTime              @db.Date
+  endDate     DateTime              @db.Date
+  startTime   String?               // only for EXTRA_WORKING_DAY
+  endTime     String?
+  reason      String?
+
+  employee    Employee? @relation(fields: [employeeId], references: [id])
+
+  @@index([businessId, startDate, endDate])
+  @@index([employeeId, startDate, endDate])
+}
+
+// Ad-hoc blocked time (e.g. owner blocks 2 hours for a meeting), independent
+// of the recurring schedule.
+model BlockedPeriod {
+  id         String   @id @default(uuid())
+  employeeId String
+  startsAt   DateTime
+  endsAt     DateTime
+  reason     String?
+
+  employee   Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([employeeId, startsAt])
+}
+
+// ---------------------------------------------------------
+// Customers & Appointments
+// ---------------------------------------------------------
+
+model Customer {
+  id          String   @id @default(uuid())
+  businessId  String
+  firstName   String
+  lastName    String
+  phone       String
+  email       String?
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  business     Business      @relation(fields: [businessId], references: [id])
+  appointments Appointment[]
+
+  @@unique([businessId, phone])
+  @@index([businessId])
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  RESCHEDULED
+  COMPLETED
+  NO_SHOW
+}
+
+model Appointment {
+  id                  String            @id @default(uuid())
+  businessId          String
+  locationId          String?
+  employeeId          String
+  serviceId           String
+  customerId          String
+  startsAt             DateTime
+  endsAt               DateTime
+  status                AppointmentStatus @default(PENDING)
+  bookingReference      String            @unique // short human-facing code
+  rescheduledFromId     String?           @unique
+  notes                 String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  business    Business @relation(fields: [businessId], references: [id])
+  location    Location? @relation(fields: [locationId], references: [id])
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  service     Service  @relation(fields: [serviceId], references: [id])
+  customer    Customer @relation(fields: [customerId], references: [id])
+  rescheduledFrom Appointment? @relation("Reschedule", fields: [rescheduledFromId], references: [id])
+  rescheduledTo   Appointment? @relation("Reschedule")
+
+  statusHistory AppointmentStatusHistory[]
+
+  // NOTE: the actual overlap-prevention constraint
+  //   EXCLUDE USING gist (employee_id WITH =, tstzrange(starts_at, ends_at) WITH &&)
+  //   WHERE (status NOT IN ('CANCELLED', 'RESCHEDULED'))
+  // is added via a raw SQL migration (Prisma doesn't model EXCLUDE constraints
+  // natively) — see prisma/migrations/xxxx_add_overlap_exclusion/migration.sql
+
+  @@index([businessId, startsAt])
+  @@index([employeeId, startsAt])
+  @@index([customerId])
+  @@index([businessId, status])
+}
+
+model AppointmentStatusHistory {
+  id            String            @id @default(uuid())
+  appointmentId String
+  fromStatus    AppointmentStatus?
+  toStatus      AppointmentStatus
+  changedByUserId String?
+  reason        String?
+  createdAt     DateTime          @default(now())
+
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([appointmentId])
+}
+
+// ---------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+  IN_APP
+}
+
+enum NotificationEvent {
+  APPOINTMENT_CREATED
+  APPOINTMENT_CONFIRMED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_RESCHEDULED
+  APPOINTMENT_REMINDER
+  APPOINTMENT_COMPLETED
+  APPOINTMENT_NO_SHOW
+}
+
+model NotificationTemplate {
+  id         String              @id @default(uuid())
+  businessId String
+  event      NotificationEvent
+  channel    NotificationChannel
+  locale     String              @default("ar")
+  subject    String?
+  bodyKey    String              // translation key, never raw hardcoded copy
+
+  business   Business @relation(fields: [businessId], references: [id])
+
+  @@unique([businessId, event, channel, locale])
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+  RETRYING
+}
+
+model Notification {
+  id            String              @id @default(uuid())
+  businessId    String
+  appointmentId String?
+  channel       NotificationChannel
+  event         NotificationEvent
+  recipient     String              // phone/email
+  status        NotificationStatus  @default(QUEUED)
+  attempts       Int                @default(0)
+  lastError      String?
+  scheduledFor   DateTime?           // for reminders
+  sentAt         DateTime?
+  createdAt      DateTime            @default(now())
+
+  @@index([businessId, status])
+  @@index([scheduledFor])
+}
+
+// ---------------------------------------------------------
+// Billing
+// ---------------------------------------------------------
+
+model Plan {
+  id          String   @id @default(uuid())
+  code        String   @unique // "free_trial" | "basic" | "pro" | "business"
+  name        String
+  priceMonthly Decimal @db.Decimal(10, 2)
+  currency     String  @default("USD")
+  isActive     Boolean @default(true)
+
+  features     PlanFeature[]
+  subscriptions Subscription[]
+}
+
+model Feature {
+  id      String  @id @default(uuid())
+  key     String  @unique // "max_employees" | "max_locations" | "custom_branding" | "api_access" ...
+  label   String
+  valueType String // "int" | "boolean"
+
+  plans   PlanFeature[]
+}
+
+model PlanFeature {
+  planId    String
+  featureId String
+  value     String // stringified int/bool, interpreted per Feature.valueType
+
+  plan      Plan    @relation(fields: [planId], references: [id])
+  feature   Feature @relation(fields: [featureId], references: [id])
+
+  @@id([planId, featureId])
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+model Subscription {
+  id                    String             @id @default(uuid())
+  businessId            String             @unique
+  planId                String
+  status                SubscriptionStatus @default(TRIALING)
+  trialEndsAt           DateTime?
+  currentPeriodStart    DateTime?
+  currentPeriodEnd      DateTime?
+  cancelAtPeriodEnd     Boolean            @default(false)
+  externalCustomerId    String?            // payment provider's customer id
+  externalSubscriptionId String?           // payment provider's subscription id
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  business  Business @relation(fields: [businessId], references: [id])
+  plan      Plan     @relation(fields: [planId], references: [id])
+  payments  Payment[]
+
+  @@index([status])
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  subscriptionId  String
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String
+  status          PaymentStatus
+  externalPaymentId String?     // idempotency key from provider webhook
+  createdAt       DateTime      @default(now())
+
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@index([subscriptionId])
+  @@unique([externalPaymentId])
+}
+
+// ---------------------------------------------------------
+// Platform
+// ---------------------------------------------------------
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  businessId  String?
+  userId      String?
+  action      String   // "appointment.cancelled", "employee.deleted", ...
+  entityType  String
+  entityId    String
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  business    Business? @relation(fields: [businessId], references: [id])
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@index([businessId, createdAt])
+  @@index([entityType, entityId])
+}
